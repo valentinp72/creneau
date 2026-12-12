@@ -8,6 +8,7 @@ use common::{Adaptor, Person};
 
 use crate::{
     errors::ApiError,
+    notifications,
     payloads::{ApiResult, PersonInput, PersonResponse},
     State,
 };
@@ -158,13 +159,14 @@ pub async fn get_person<A: Adaptor>(
     tag = "person",
 )]
 /// Update a person's availabilities
-pub async fn update_person<A: Adaptor>(
+pub async fn update_person<A: Adaptor + 'static>(
     extract::State(state): State<A>,
     Path((event_id, person_name)): Path<(String, String)>,
     bearer: Option<TypedHeader<Authorization<Bearer>>>,
     Json(input): Json<PersonInput>,
 ) -> ApiResult<PersonResponse, A> {
-    let adaptor = &state.lock().await.adaptor;
+    let guard = state.lock().await;
+    let adaptor = &guard.adaptor;
 
     let existing_people = adaptor
         .get_people(event_id.clone())
@@ -188,22 +190,37 @@ pub async fn update_person<A: Adaptor>(
         return Err(ApiError::NotAuthorized);
     }
 
-    Ok(Json(
-        adaptor
-            .upsert_person(
-                event_id,
-                Person {
-                    name: existing_person.name,
-                    password_hash: existing_person.password_hash,
-                    created_at: existing_person.created_at,
-                    availability: input.availability,
-                },
-            )
-            .await
-            .map_err(ApiError::AdaptorError)?
-            .unwrap()
-            .into(),
-    ))
+    let availability_changed = existing_person.availability != input.availability;
+
+    let person = adaptor
+        .upsert_person(
+            event_id.clone(),
+            Person {
+                name: existing_person.name,
+                password_hash: existing_person.password_hash,
+                created_at: existing_person.created_at,
+                availability: input.availability,
+            },
+        )
+        .await
+        .map_err(ApiError::AdaptorError)?
+        .unwrap();
+
+    // Notify the event creator, a failure here shouldn't fail the update
+    if availability_changed && guard.notifier.is_enabled() {
+        match adaptor.get_event(event_id).await {
+            Ok(Some(event)) => notifications::schedule(
+                state.clone(),
+                guard.notifier.clone(),
+                event,
+                person.name.clone(),
+            ),
+            Ok(None) => {}
+            Err(e) => tracing::error!(?e, "Failed to load event for notification"),
+        }
+    }
+
+    Ok(Json(person.into()))
 }
 
 pub fn parse_password(bearer: Option<TypedHeader<Authorization<Bearer>>>) -> Option<String> {

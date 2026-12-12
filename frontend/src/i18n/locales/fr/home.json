@@ -27,6 +27,11 @@
       "label": "Et le fuseau horaire",
       "defaultOption": "Sélectionner..."
     },
+    "notification_email": {
+      "label": "Soyez averti des réponses",
+      "sublabel": "Facultatif : nous vous enverrons les réponses actuelles par e-mail chaque fois que quelqu'un indique ses disponibilités",
+      "placeholder": "vous@exemple.com"
+    },
 
     "button": "Créer",
     "errors": {

@@ -29,6 +29,7 @@ interface Fields {
     end: number
   }
   timezone: string
+  notificationEmail: string
 }
 
 const defaultValues: Fields = {
@@ -36,10 +37,11 @@ const defaultValues: Fields = {
   dates: [],
   time: { start: 9, end: 17 },
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  notificationEmail: '',
 }
 
 const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
-  const { t } = useTranslation('home')
+  const { t, i18n } = useTranslation('home')
   const { push } = useRouter()
 
   const addRecent = useRecentsStore(state => state.addRecent)
@@ -58,7 +60,7 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
     setIsLoading(true)
     setError(undefined)
 
-    const { name, dates, time, timezone } = values
+    const { name, dates, time, timezone, notificationEmail } = values
 
     try {
       if (dates.length === 0) {
@@ -94,7 +96,13 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
         return setError(t('form.errors.no_time'))
       }
 
-      const newEvent = await createEvent({ name, times, timezone }).catch(e => {
+      const newEvent = await createEvent({
+        name,
+        times,
+        timezone,
+        notification_email: notificationEmail.trim() || undefined,
+        language: i18n.language,
+      }).catch(e => {
         console.error(e)
         throw new Error('Failed to create event')
       })
@@ -151,6 +159,15 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
       required
       {...register('timezone')}
       defaultOption={t('form.timezone.defaultOption')}
+    />
+
+    <TextField
+      label={t('form.notification_email.label')}
+      description={t('form.notification_email.sublabel')}
+      type="email"
+      autoComplete="email"
+      placeholder={t('form.notification_email.placeholder')}
+      {...register('notificationEmail')}
     />
 
     <ErrorAlert onClose={() => setError(undefined)}>{error}</ErrorAlert>

@@ -17,6 +17,9 @@ pub struct DatastoreAdaptor {
 const STATS_KIND: &str = "Stats";
 const EVENT_KIND: &str = "Event";
 const PERSON_KIND: &str = "Person";
+// Stored separately from Event so existing Event entities (which lack the
+// property) still deserialize
+const EVENT_NOTIFICATION_KIND: &str = "EventNotification";
 const STATS_EVENTS_ID: &str = "eventCount";
 const STATS_PEOPLE_ID: &str = "personCount";
 
@@ -145,7 +148,20 @@ impl Adaptor for DatastoreAdaptor {
             client.put((key, event)).await?;
         }
 
-        Ok(existing_event.map(|e| e.to_event(id)))
+        let Some(existing_event) = existing_event else {
+            return Ok(None);
+        };
+
+        let notification: Option<DatastoreEventNotification> = client
+            .get(Key::new(EVENT_NOTIFICATION_KIND).id(id.clone()))
+            .await?;
+
+        let mut event = existing_event.to_event(id);
+        if let Some(n) = notification {
+            event.notification_email = Some(n.email);
+            event.notification_language = n.language;
+        }
+        Ok(Some(event))
     }
 
     async fn create_event(&self, event: Event) -> Result<Event, Self::Error> {
@@ -155,6 +171,18 @@ impl Adaptor for DatastoreAdaptor {
 
         let ds_event: DatastoreEvent = event.clone().into();
         client.put((key, ds_event)).await?;
+
+        if let Some(email) = event.notification_email.clone() {
+            client
+                .put((
+                    Key::new(EVENT_NOTIFICATION_KIND).id(event.id.clone()),
+                    DatastoreEventNotification {
+                        email,
+                        language: event.notification_language.clone(),
+                    },
+                ))
+                .await?;
+        }
 
         Ok(event)
     }
@@ -175,8 +203,10 @@ impl Adaptor for DatastoreAdaptor {
         let event_count = keys_to_delete.len() as i64;
 
         let events_to_delete = keys_to_delete.clone();
+        let mut notification_keys: Vec<Key> = Vec::new();
         for e in events_to_delete.iter() {
             if let KeyID::StringID(id) = e.get_id() {
+                notification_keys.push(Key::new(EVENT_NOTIFICATION_KIND).id(id.clone()));
                 let mut event_people_to_delete: Vec<Key> = client
                     .query(
                         Query::new(PERSON_KIND)
@@ -192,6 +222,9 @@ impl Adaptor for DatastoreAdaptor {
 
         let person_count = keys_to_delete.len() as i64 - event_count;
 
+        // Notification entities may not exist for every event, deleting a
+        // missing key is a no-op in Datastore
+        keys_to_delete.append(&mut notification_keys);
         client.delete_all(keys_to_delete).await?;
 
         Ok(Stats {
@@ -236,6 +269,12 @@ struct DatastoreEvent {
     visited: i64,
     times: Vec<String>,
     timezone: String,
+}
+
+#[derive(FromValue, IntoValue)]
+struct DatastoreEventNotification {
+    email: String,
+    language: Option<String>,
 }
 
 #[derive(FromValue, IntoValue)]
@@ -292,6 +331,8 @@ impl DatastoreEvent {
             visited_at: unix_to_date(self.visited),
             times: self.times.clone(),
             timezone: self.timezone.clone(),
+            notification_email: None,
+            notification_language: None,
         }
     }
 }

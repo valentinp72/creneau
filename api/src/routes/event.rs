@@ -72,6 +72,16 @@ pub async fn create_event<A: Adaptor>(
         _ => generate_name(),
     };
 
+    let notification_email = match input.notification_email.map(|e| e.trim().to_owned()) {
+        Some(email) if !email.is_empty() => {
+            if !is_valid_email(&email) {
+                return Err(ApiError::InvalidInput("Invalid notification email"));
+            }
+            Some(email)
+        }
+        _ => None,
+    };
+
     // Generate an ID
     let mut id = generate_id(&name);
 
@@ -93,6 +103,11 @@ pub async fn create_event<A: Adaptor>(
             visited_at: now,
             times: input.times,
             timezone: input.timezone,
+            notification_language: notification_email
+                .as_ref()
+                .and(input.language)
+                .map(|l| l.chars().take(16).collect()),
+            notification_email,
         })
         .await
         .map_err(ApiError::AdaptorError)?;
@@ -104,6 +119,12 @@ pub async fn create_event<A: Adaptor>(
         .map_err(ApiError::AdaptorError)?;
 
     Ok((StatusCode::CREATED, Json(event.into())))
+}
+
+// Loose check, Mailjet will reject anything it can't deliver to
+fn is_valid_email(email: &str) -> bool {
+    let re = Regex::new(r#"^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$"#).unwrap();
+    email.len() <= 254 && re.is_match(email)
 }
 
 // Generate a random name based on an adjective and a crab species

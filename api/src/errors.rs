@@ -5,6 +5,7 @@ pub enum ApiError<A: Adaptor> {
     AdaptorError(A::Error),
     NotFound,
     NotAuthorized,
+    InvalidInput(&'static str),
 }
 
 // Define what the error types above should return
@@ -17,6 +18,9 @@ impl<A: Adaptor> IntoResponse for ApiError<A> {
             }
             ApiError::NotFound => StatusCode::NOT_FOUND.into_response(),
             ApiError::NotAuthorized => StatusCode::UNAUTHORIZED.into_response(),
+            ApiError::InvalidInput(message) => {
+                (StatusCode::UNPROCESSABLE_ENTITY, message).into_response()
+            }
         }
     }
 }

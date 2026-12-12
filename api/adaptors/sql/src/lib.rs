@@ -119,6 +119,8 @@ impl Adaptor for SqlAdaptor {
             visited_at: Set(event.visited_at.naive_utc()),
             times: Set(serde_json::to_value(event.times).unwrap_or(json!([]))),
             timezone: Set(event.timezone),
+            notification_email: Set(event.notification_email),
+            notification_language: Set(event.notification_language),
         }
         .insert(&self.db)
         .await?
@@ -218,6 +220,8 @@ impl From<event::Model> for Event {
             visited_at: DateTime::<Utc>::from_utc(value.visited_at, Utc),
             times: serde_json::from_value(value.times).unwrap_or(vec![]),
             timezone: value.timezone,
+            notification_email: value.notification_email,
+            notification_language: value.notification_language,
         }
     }
 }

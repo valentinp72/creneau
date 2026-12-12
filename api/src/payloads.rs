@@ -12,6 +12,11 @@ pub struct EventInput {
     pub name: Option<String>,
     pub times: Vec<String>,
     pub timezone: String,
+    /// Email address to notify when people respond. Never returned by the API.
+    pub notification_email: Option<String>,
+    /// Language code of the site when creating the event (e.g. `fr`), used for
+    /// notification emails. Defaults to English.
+    pub language: Option<String>,
 }
 
 #[derive(Serialize, ToSchema)]

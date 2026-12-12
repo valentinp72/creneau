@@ -12,6 +12,8 @@ export const EventInput = z.object({
   name: z.string().optional(),
   times: z.string().array(),
   timezone: z.string(),
+  notification_email: z.string().optional(),
+  language: z.string().optional(),
 })
 export type EventInput = z.infer<typeof EventInput>
 

@@ -30,6 +30,11 @@
       "label": "And the timezone",
       "defaultOption": "Select..."
     },
+    "notification_email": {
+      "label": "Get notified of responses",
+      "sublabel": "Optional: we'll email you the current answers whenever someone fills in their availability",
+      "placeholder": "you@example.com"
+    },
 
     "button": "Create",
     "errors": {

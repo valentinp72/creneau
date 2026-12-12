@@ -25,11 +25,13 @@ use crate::docs::ApiDoc;
 mod adaptors;
 mod docs;
 mod errors;
+mod notifications;
 mod payloads;
 mod routes;
 
 pub struct ApiState<A> {
     adaptor: A,
+    notifier: Arc<notifications::Notifier>,
 }
 
 pub type State<A> = extract::State<Arc<Mutex<ApiState<A>>>>;
@@ -43,6 +45,7 @@ async fn main() {
 
     let shared_state = Arc::new(Mutex::new(ApiState {
         adaptor: create_adaptor().await,
+        notifier: Arc::new(notifications::Notifier::from_env()),
     }));
 
     // CORS configuration
@@ -99,7 +102,11 @@ async fn main() {
         .layer(rate_limit)
         .layer(TraceLayer::new_for_http());
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], 3000));
+    let port = env::var("PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(3000);
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
 
     println!(
         "🦀 Crab Fit API listening at http://{} in {} mode",

@@ -43,6 +43,11 @@ pub struct Event {
     pub visited_at: DateTime<Utc>,
     pub times: Vec<String>,
     pub timezone: String,
+    /// Email address to notify when someone adds or changes their availability.
+    /// Never returned by the API.
+    pub notification_email: Option<String>,
+    /// Site language the event was created in, used for the notification email
+    pub notification_language: Option<String>,
 }
 
 #[derive(Clone)]
