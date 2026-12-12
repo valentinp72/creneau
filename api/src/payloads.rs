@@ -41,6 +41,14 @@ impl From<Event> for EventResponse {
 }
 
 #[derive(Serialize, ToSchema)]
+pub struct AccessResponse {
+    /// Whether an access code is needed to create events
+    pub required: bool,
+    /// Whether the access code sent is valid (always true if none is required)
+    pub valid: bool,
+}
+
+#[derive(Serialize, ToSchema)]
 pub struct StatsResponse {
     pub event_count: i64,
     pub person_count: i64,

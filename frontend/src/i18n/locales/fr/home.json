@@ -27,6 +27,12 @@
       "label": "Et le fuseau horaire",
       "defaultOption": "Sélectionner..."
     },
+    "access": {
+      "label": "Code d'accès",
+      "sublabel": "La création d'événements nécessite le code d'accès. Il ne vous sera demandé qu'une seule fois sur cet appareil.",
+      "button": "Continuer",
+      "invalid": "Code d'accès incorrect"
+    },
     "notification_email": {
       "label": "Soyez averti des réponses",
       "sublabel": "Facultatif : nous vous enverrons les réponses actuelles par e-mail chaque fois que quelqu'un indique ses disponibilités",

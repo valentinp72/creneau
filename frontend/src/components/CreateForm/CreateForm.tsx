@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { range } from '@giraugh/tools'
@@ -12,11 +12,13 @@ import { default as ErrorAlert } from '/src/components/Error/Error'
 import SelectField from '/src/components/SelectField/SelectField'
 import TextField from '/src/components/TextField/TextField'
 import TimeRangeField from '/src/components/TimeRangeField/TimeRangeField'
-import { createEvent, EventResponse } from '/src/config/api'
+import { checkAccess, createEvent, EventResponse } from '/src/config/api'
 import { useTranslation } from '/src/i18n/client'
 import timezones from '/src/res/timezones.json'
+import useAccessStore from '/src/stores/accessStore'
 import useRecentsStore from '/src/stores/recentsStore'
 
+import AccessGate from './components/AccessGate/AccessGate'
 import EventInfo from './components/EventInfo/EventInfo'
 import styles from './CreateForm.module.scss'
 
@@ -55,6 +57,37 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
   const [isLoading, setIsLoading] = useState(false)
   const [createdEvent, setCreatedEvent] = useState<EventResponse>()
   const [error, setError] = useState<React.ReactNode>()
+
+  // Access code: 'checking' until we know if one is needed and valid
+  const [access, setAccess] = useState<'checking' | 'locked' | 'open'>('checking')
+  const [accessError, setAccessError] = useState<string>()
+
+  useEffect(() => {
+    const { code: storedCode, setCode, clearCode } = useAccessStore.getState()
+
+    // A code can be shared in a link as `?code=...`, remember it and clean the URL
+    const url = new URL(window.location.href)
+    const linkCode = url.searchParams.get('code')?.trim() || undefined
+    if (linkCode) {
+      url.searchParams.delete('code')
+      window.history.replaceState(null, '', url.toString())
+    }
+
+    const code = linkCode ?? storedCode
+    checkAccess(code)
+      .then(res => {
+        if (!res.required) return setAccess('open')
+        if (res.valid) {
+          if (code) setCode(code)
+          return setAccess('open')
+        }
+        if (storedCode && !linkCode) clearCode() // Code was changed on the server
+        if (code) setAccessError(t('form.access.invalid'))
+        setAccess('locked')
+      })
+      // If the API can't be reached, show the form and let creation report the error
+      .catch(() => setAccess('open'))
+  }, [])
 
   const onSubmit: SubmitHandler<Fields> = async values => {
     setIsLoading(true)
@@ -102,10 +135,18 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
         timezone,
         notification_email: notificationEmail.trim() || undefined,
         language: i18n.language,
-      }).catch(e => {
+      }, useAccessStore.getState().code).catch(e => {
         console.error(e)
+        if (e instanceof Response && e.status === 401) {
+          // Access code is missing or no longer valid
+          useAccessStore.getState().clearCode()
+          setAccessError(t('form.access.invalid'))
+          setAccess('locked')
+          return undefined
+        }
         throw new Error('Failed to create event')
       })
+      if (!newEvent) return
 
       if (noRedirect) {
         // Show event link
@@ -126,6 +167,9 @@ const CreateForm = ({ noRedirect }: { noRedirect?: boolean }) => {
       setIsLoading(false)
     }
   }
+
+  if (access === 'checking') return null
+  if (access === 'locked') return <AccessGate initialError={accessError} onUnlock={() => setAccess('open')} />
 
   return createdEvent ? <EventInfo event={createdEvent} /> : <form
     style={{ marginBlockEnd: noRedirect ? 30 : 60 }}

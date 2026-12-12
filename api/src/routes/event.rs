@@ -1,6 +1,6 @@
 use axum::{
     extract::{self, Path},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     Json,
 };
 use common::{Adaptor, Event};
@@ -8,6 +8,7 @@ use rand::{seq::SliceRandom, thread_rng, Rng};
 use regex::Regex;
 
 use crate::{
+    access,
     errors::ApiError,
     payloads::{ApiResult, EventInput, EventResponse},
     State,
@@ -48,8 +49,10 @@ pub async fn get_event<A: Adaptor>(
     post,
     path = "/event",
     request_body(content = EventInput, description = "New event details"),
+    security((), ("access-code" = [])),
     responses(
         (status = 201, description = "Created", body = EventResponse),
+        (status = 401, description = "Missing or incorrect access code"),
         (status = 415, description = "Unsupported input format"),
         (status = 422, description = "Invalid input provided"),
         (status = 429, description = "Too many requests"),
@@ -59,8 +62,13 @@ pub async fn get_event<A: Adaptor>(
 /// Create a new event
 pub async fn create_event<A: Adaptor>(
     extract::State(state): State<A>,
+    headers: HeaderMap,
     Json(input): Json<EventInput>,
 ) -> Result<(StatusCode, Json<EventResponse>), ApiError<A>> {
+    if !access::is_valid(&headers) {
+        return Err(ApiError::NotAuthorized);
+    }
+
     let adaptor = &state.lock().await.adaptor;
 
     // Get the current timestamp

@@ -31,6 +31,14 @@ See [adding an adaptor](adaptors/README.md#adding-an-adaptor) in the adaptors re
 
 In release mode, a `FRONTEND_URL` environment variable is required to correctly restrict cross-origin requests to the frontend.
 
+### Access code
+
+Set `ACCESS_CODE` to require a shared code to create events. Viewing and answering an event stays open to anyone with its link. The frontend asks for the code once and remembers it in the browser; you can also share a link like `https://your-site/?code=<ACCESS_CODE>` that saves it automatically. Changing `ACCESS_CODE` invalidates the code saved in everyone's browser.
+
+### Rate limiting
+
+Requests are rate limited per visitor IP (bursts of 20, then 2 per second). Behind Cloudflare, the visitor IP is read from the `CF-Connecting-IP` header; without it, the connection's IP is used. Don't expose the API directly to the internet without Cloudflare in front, or visitors could set that header themselves to get around the limit.
+
 ### Port
 
 The API listens on port 3000 by default. Set `PORT` to change it.

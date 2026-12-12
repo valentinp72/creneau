@@ -5,7 +5,7 @@ use axum::{
     extract,
     http::{
         header::{ACCEPT, AUTHORIZATION, CONTENT_TYPE},
-        HeaderValue, Method,
+        HeaderName, HeaderValue, Method,
     },
     routing::{get, patch, post},
     BoxError, Router, Server,
@@ -22,11 +22,13 @@ use utoipa_swagger_ui::SwaggerUi;
 use crate::adaptors::create_adaptor;
 use crate::docs::ApiDoc;
 
+mod access;
 mod adaptors;
 mod docs;
 mod errors;
 mod notifications;
 mod payloads;
+mod rate_limit;
 mod routes;
 
 pub struct ApiState<A> {
@@ -42,6 +44,7 @@ async fn main() {
 
     // Load env
     dotenvy::dotenv().ok();
+    access::init();
 
     let shared_state = Arc::new(Mutex::new(ApiState {
         adaptor: create_adaptor().await,
@@ -51,7 +54,12 @@ async fn main() {
     // CORS configuration
     let cors = CorsLayer::new()
         .allow_credentials(true)
-        .allow_headers([AUTHORIZATION, ACCEPT, CONTENT_TYPE])
+        .allow_headers([
+            AUTHORIZATION,
+            ACCEPT,
+            CONTENT_TYPE,
+            HeaderName::from_static(access::HEADER),
+        ])
         .allow_methods([Method::GET, Method::POST, Method::PATCH])
         .allow_origin(
             if cfg!(debug_assertions) {
@@ -64,10 +72,12 @@ async fn main() {
         );
 
     // Rate limiting configuration (using tower_governor)
+    // Keyed by visitor IP, using Cloudflare's CF-Connecting-IP header when present.
     // From the docs: Allows bursts with up to 20 requests and replenishes
     // one element after 500ms, based on peer IP.
     let governor_config = Box::new(
         GovernorConfigBuilder::default()
+            .key_extractor(rate_limit::ClientIpKeyExtractor)
             .burst_size(20)
             .finish()
             .unwrap(),
@@ -85,6 +95,7 @@ async fn main() {
         .merge(SwaggerUi::new("/docs").url("/docs/openapi.json", ApiDoc::openapi()))
         .route("/", get(get_root))
         .route("/stats", get(stats::get_stats))
+        .route("/access", get(routes::access::check_access))
         .route("/event", post(event::create_event))
         .route("/event/:event_id", get(event::get_event))
         .route("/event/:event_id/people", get(person::get_people))

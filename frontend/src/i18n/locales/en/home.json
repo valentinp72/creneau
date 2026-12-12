@@ -30,6 +30,12 @@
       "label": "And the timezone",
       "defaultOption": "Select..."
     },
+    "access": {
+      "label": "Access code",
+      "sublabel": "Creating events requires the access code. You'll only be asked for it once on this device.",
+      "button": "Continue",
+      "invalid": "Incorrect access code"
+    },
     "notification_email": {
       "label": "Get notified of responses",
       "sublabel": "Optional: we'll email you the current answers whenever someone fills in their availability",

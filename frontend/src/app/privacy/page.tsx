@@ -49,7 +49,7 @@ const PolicyFr = () => <>
   </Ul>
 
   <h2>Cookies et stockage local</h2>
-  <P>Le site n'utilise que du stockage strictement nécessaire à son fonctionnement : un cookie mémorisant la langue choisie, et le stockage local de votre navigateur pour vos réglages (format horaire, premier jour de la semaine, thème…) et la liste des événements récemment consultés. Ces données restent sur votre appareil.</P>
+  <P>Le site n'utilise que du stockage strictement nécessaire à son fonctionnement : un cookie mémorisant la langue choisie, et le stockage local de votre navigateur pour vos réglages (format horaire, premier jour de la semaine, thème…), la liste des événements récemment consultés et, le cas échéant, le code d'accès permettant de créer des événements. Ces données restent sur votre appareil.</P>
 
   <h2>Durée de conservation</h2>
   <p className={styles.note}>Les événements, ainsi que les participant·e·s, disponibilités et adresses de notification associés, sont définitivement supprimés après <strong>3 mois</strong> sans consultation.</p>
@@ -96,7 +96,7 @@ const PolicyEn = () => <>
   </Ul>
 
   <h2>Cookies and local storage</h2>
-  <P>The site only uses storage that is strictly needed for it to work: a cookie remembering your chosen language, and your browser's local storage for your settings (time format, week start, theme…) and the list of recently visited events. This data stays on your device.</P>
+  <P>The site only uses storage that is strictly needed for it to work: a cookie remembering your chosen language, and your browser's local storage for your settings (time format, week start, theme…), the list of recently visited events and, if you entered one, the access code used to create events. This data stays on your device.</P>
 
   <h2>Retention</h2>
   <p className={styles.note}>Events, along with their participants, availability and notification addresses, are permanently erased after <strong>3 months</strong> without being visited.</p>

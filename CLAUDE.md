@@ -37,6 +37,7 @@ The extension is just an iframe of `/create`. To test it, point the iframe `src`
 - Person passwords are bcrypt-hashed. The client sends them base64-encoded as an `Authorization: Bearer` header.
 - **Email notifications** (`src/notifications.rs`): an event can have an optional `notification_email`, which must never be returned in `EventResponse`. `update_person` schedules a Mailjet email that is debounced per event in memory, because the frontend PATCHes on every drag. Configuration is in `api/README.md`. The Datastore adaptor stores the email in a separate `EventNotification` kind, because that library fails on entities that lack a property.
 - The SQL adaptor's first migration panics on SQLite (it adds a foreign key to an existing table), so use Postgres or MySQL for a persistent local database.
+- **Access code** (`src/access.rs`): if `ACCESS_CODE` is set, `POST /event` requires an `X-Access-Code` header. `GET /access` tells the frontend whether a code is required and whether the one sent is valid. The frontend's `CreateForm` shows `AccessGate` until a valid code is stored (`stores/accessStore.ts`, also accepted from a `?code=` link).
 - In release builds, `FRONTEND_URL` must be set for CORS. In debug builds, CORS allows `http://localhost:1234`. If `CRON_KEY` is set, `/tasks/cleanup` requires a matching `X-Cron-Key` header.
 
 ### Frontend

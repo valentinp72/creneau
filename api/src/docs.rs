@@ -14,6 +14,7 @@ use utoipa::{
     info(title = "Crab Fit API"),
     paths(
         routes::stats::get_stats,
+        routes::access::check_access,
         routes::event::create_event,
         routes::event::get_event,
         routes::person::get_people,
@@ -23,6 +24,7 @@ use utoipa::{
     ),
     components(schemas(
         payloads::StatsResponse,
+        payloads::AccessResponse,
         payloads::EventResponse,
         payloads::PersonResponse,
         payloads::EventInput,
@@ -55,6 +57,10 @@ impl Modify for SecurityAddon {
         openapi.components.as_mut().unwrap().add_security_scheme(
             "cron-key",
             SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::new("X-Cron-Key"))),
+        );
+        openapi.components.as_mut().unwrap().add_security_scheme(
+            "access-code",
+            SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::new("X-Access-Code"))),
         );
     }
 }
