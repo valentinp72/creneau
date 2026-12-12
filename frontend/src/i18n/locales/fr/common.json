@@ -1,10 +1,10 @@
 {
-  "name": "Crab Fit",
+  "name": "Creneau",
   "tagline": "Créez le vôtre",
-  "cta": "Créez votre propre Crab Fit !",
+  "cta": "Créez votre propre événement !",
   "created": "Créé {{date}}",
   "donate": {
-    "info": "Merci d'utiliser Crab Fit. Si vous l'aimez, pensez à faire un don.",
+    "info": "Merci d'utiliser Creneau. Si vous l'aimez, pensez à faire un don.",
     "button": "Faire un don",
     "title": "Chaque montant compte :)"
   },
@@ -45,11 +45,11 @@
     },
     "colormap": {
       "label": "Couleurs de la carte thermique",
-      "classic": "Crab Fit (classique)"
+      "classic": "Creneau (classique)"
     }
   },
   "video": {
-    "title": "Vidéo promotionnelle de Crab Fit",
+    "title": "Vidéo promotionnelle de Creneau",
     "button": "Regarder la vidéo"
   }
 }

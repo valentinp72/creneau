@@ -1,10 +1,10 @@
 {
-  "name": "Crab Fit",
+  "name": "Creneau",
   "tagline": "Készítsd el sajátod",
-  "cta": "Készítsd el a saját Crab Fited!",
+  "cta": "Készítsd el a saját Creneaued!",
   "created": "Készült {{date}}",
   "donate": {
-    "info": "Köszönjük, hogy a Crab Fitet használtad. Ha teszett, kérek támogass minket.",
+    "info": "Köszönjük, hogy a Creneauet használtad. Ha teszett, kérek támogass minket.",
     "button": "Támogatás",
     "title": "Minden fillér számít :)"
   },
@@ -45,11 +45,11 @@
     },
     "colormap": {
       "label": "Hőtérkép színek",
-      "classic": "Crab Fit (klasszikus)"
+      "classic": "Creneau (klasszikus)"
     }
   },
   "video": {
-    "title": "Crab Fit Promóciós Videó",
+    "title": "Creneau Promóciós Videó",
     "button": "Videó megtekintése"
   }
 }

@@ -44,7 +44,7 @@ When creating an event, people can optionally enter an email address. Each time 
 | `MAILJET_API_KEY` | Mailjet API key |
 | `MAILJET_SECRET_KEY` | Mailjet secret key |
 | `MAILJET_SENDER_EMAIL` | From address, must be a validated sender in your Mailjet account |
-| `MAILJET_SENDER_NAME` | Optional, defaults to `Crab Fit` |
+| `MAILJET_SENDER_NAME` | Optional, defaults to `Creneau` |
 | `NOTIFICATION_DELAY_SECONDS` | Optional, defaults to `120`. The frontend saves on every click, so an email is only sent once nobody has changed their availability in that event for this long |
 | `MAILJET_API_URL` | Optional, overrides the Mailjet send endpoint (useful for testing against a mock) |
 

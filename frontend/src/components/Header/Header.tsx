@@ -1,6 +1,7 @@
 import localFont from 'next/font/local'
 import Link from 'next/link'
 
+import { SITE_NAME } from '/src/config/site'
 import { useTranslation } from '/src/i18n/server'
 import logo from '/src/res/logo.svg'
 import { makeClass } from '/src/utils'
@@ -29,11 +30,11 @@ const Header = async ({ isFull, isSmall }: HeaderProps) => {
     {isFull ? <>
       {!isSmall && <img className={styles.bigLogo} src={logo.src} height={512} width={512} alt="" />}
       <span className={makeClass(styles.subtitle, samuraiBob.className, !/^[A-Za-z ]+$/.test(t('home:create')) && styles.hasAltChars)}>{t('home:create')}</span>
-      <h1 className={makeClass(styles.bigTitle, molot.className)}>CRAB FIT</h1>
+      <h1 className={makeClass(styles.bigTitle, molot.className)}>{SITE_NAME.toUpperCase()}</h1>
     </> : <Link href="/" className={styles.link}>
       <div className={styles.top}>
         <img className={styles.logo} src={logo.src} height={512} width={512} alt="" />
-        <span className={makeClass(styles.title, molot.className)}>CRAB FIT</span>
+        <span className={makeClass(styles.title, molot.className)}>{SITE_NAME.toUpperCase()}</span>
       </div>
       <span className={styles.tagline}>{t('common:tagline')}</span>
     </Link>}

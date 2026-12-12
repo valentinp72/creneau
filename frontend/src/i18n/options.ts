@@ -1,6 +1,9 @@
 import { InitOptions } from 'i18next'
 
+/** Used for missing translations */
 export const fallbackLng = 'en'
+/** Language shown until the visitor picks another one in the settings */
+export const defaultLng = 'fr'
 export const defaultNS = 'common'
 export const cookieName = 'i18next'
 export const languages = [

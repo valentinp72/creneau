@@ -1,13 +1,8 @@
-import { cookies, headers } from 'next/headers'
-import acceptLanguage from 'accept-language'
+import { cookies } from 'next/headers'
 import { createInstance } from 'i18next'
 import resourcesToBackend from 'i18next-resources-to-backend'
 
-import { cookieName, fallbackLng, getOptions, languages } from './options'
-
-type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> }
-
-acceptLanguage.languages(languages as Mutable<typeof languages>)
+import { cookieName, defaultLng, getOptions } from './options'
 
 const initI18next = async (language: string, ns: string | string []) => {
   const i18nInstance = createInstance()
@@ -20,9 +15,8 @@ const initI18next = async (language: string, ns: string | string []) => {
 }
 
 export const useTranslation = async (ns: string | string[], options: { keyPrefix?: string } = {}) => {
-  const language = cookies().get(cookieName)?.value
-    ?? acceptLanguage.get(headers().get('Accept-Language'))
-    ?? fallbackLng
+  // Default to French rather than the browser's language
+  const language = cookies().get(cookieName)?.value ?? defaultLng
 
   const i18nextInstance = await initI18next(language, ns)
   return {

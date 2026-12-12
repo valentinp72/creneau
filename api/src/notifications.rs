@@ -72,7 +72,7 @@ impl Notifier {
                     secret_key,
                     sender_email,
                     sender_name: env::var("MAILJET_SENDER_NAME")
-                        .unwrap_or_else(|_| "Crab Fit".to_owned()),
+                        .unwrap_or_else(|_| "Creneau".to_owned()),
                     send_url: env::var("MAILJET_API_URL")
                         .unwrap_or_else(|_| MAILJET_SEND_URL.to_owned()),
                 })

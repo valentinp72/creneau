@@ -1,10 +1,10 @@
 {
-  "name": "Crab Fit",
+  "name": "Creneau",
   "tagline": "Crea il tuo",
-  "cta": "Crea il tuo Crab Fit personale!",
+  "cta": "Crea il tuo Creneau personale!",
   "created": "{{date}} creato",
   "donate": {
-    "info": "Grazie per aver usato Crab Fit. Se ti piacesse, considera una donazione.",
+    "info": "Grazie per aver usato Creneau. Se ti piacesse, considera una donazione.",
     "button": "Dona",
     "title": "Qualsiasi importo fa la differenza :)"
   },
@@ -45,11 +45,11 @@
     },
     "colormap": {
       "label": "Colori della heatmap",
-      "classic": "Crab Fit (classico)"
+      "classic": "Creneau (classico)"
     }
   },
   "video": {
-    "title": "Video promozionale di Crab Fit",
+    "title": "Video promozionale di Creneau",
     "button": "Guarda il video"
   }
 }

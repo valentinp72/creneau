@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Content from '/src/components/Content/Content'
 import CreateForm from '/src/components/CreateForm/CreateForm'
 import DownloadButtons from '/src/components/DownloadButtons/DownloadButtons'
-import Footer from '/src/components/Footer/Footer'
 import Header from '/src/components/Header/Header'
 import { P } from '/src/components/Paragraph/Text'
 import Recents from '/src/components/Recents/Recents'
@@ -43,13 +42,10 @@ const Page = async () => {
         <DownloadButtons />
 
         <P><Trans i18nKey="about.content.p3" t={t} i18n={i18n}>_<a href="https://bengrant.dev" target="_blank" rel="noreferrer noopener author">_</a>_</Trans></P>
-        <P><Trans i18nKey="about.content.p4" t={t} i18n={i18n}>_<a href="https://github.com/GRA0007/crab.fit" target="_blank" rel="noreferrer noopener">_</a>_<Link href="/privacy" rel="license">_</Link>_</Trans></P>
+        <P><Trans i18nKey="about.content.p4" t={t} i18n={i18n}>_<a href="https://github.com/valentinp72/creneau" target="_blank" rel="noreferrer noopener">_</a>_<Link href="/privacy" rel="license">_</Link>_</Trans></P>
         <P>{t('about.content.p6')}</P>
-        <P>{t('about.content.p5')}</P>
       </Content>
     </Section>
-
-    <Footer />
   </>
 }
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, Center } from '/src/components'
+import { SITE_URL } from '/src/config/site'
 import outlookLogo from '/src/res/outlook.svg'
 
 import {
@@ -26,7 +27,7 @@ const scopes = ['Calendars.Read', 'Calendars.Read.Shared']
 const publicClientApplication = new PublicClientApplication({
   auth: {
     clientId: '5d1ab8af-1ba3-4b79-b033-b0ee509c2be6',
-    redirectUri: process.env.NODE_ENV === 'production' ? 'https://crab.fit' : 'http://localhost:3000',
+    redirectUri: process.env.NODE_ENV === 'production' ? SITE_URL : 'http://localhost:3000',
   },
   cache: {
     cacheLocation: 'sessionStorage',

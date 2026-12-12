@@ -1,11 +1,11 @@
 import { Metadata } from 'next'
 import { Karla } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/react'
 
 import Egg from '/src/components/Egg/Egg'
 import Settings from '/src/components/Settings/Settings'
 import TranslateDialog from '/src/components/TranslateDialog/TranslateDialog'
-import { fallbackLng } from '/src/i18n/options'
+import { SITE_NAME, SITE_URL } from '/src/config/site'
+import { defaultLng } from '/src/i18n/options'
 import { useTranslation } from '/src/i18n/server'
 
 import './global.css'
@@ -13,18 +13,18 @@ import './global.css'
 const karla = Karla({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://crab.fit'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    absolute: 'Crab Fit',
-    template: '%s - Crab Fit',
+    absolute: SITE_NAME,
+    template: `%s - ${SITE_NAME}`,
   },
-  keywords: ['crab', 'fit', 'crabfit', 'schedule', 'availability', 'availabilities', 'when2meet', 'doodle', 'meet', 'plan', 'time', 'timezone'],
-  description: 'Enter your availability to find a time that works for everyone!',
+  keywords: ['creneau', 'créneau', 'disponibilités', 'planning', 'schedule', 'availability', 'availabilities', 'when2meet', 'doodle', 'meet', 'plan', 'time', 'timezone'],
+  description: 'Indiquez vos disponibilités pour trouver un créneau qui convient à tout le monde !',
   themeColor: '#F79E00',
   manifest: 'manifest.json',
   openGraph: {
-    title: 'Crab Fit',
-    description: 'Enter your availability to find a time that works for everyone!',
+    title: SITE_NAME,
+    description: 'Indiquez vos disponibilités pour trouver un créneau qui convient à tout le monde !',
     url: '/',
   },
   icons: {
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 const RootLayout = async ({ children }: { children: React.ReactNode }) => {
   const { resolvedLanguage } = await useTranslation([])
 
-  return <html lang={resolvedLanguage ?? fallbackLng}>
+  return <html lang={resolvedLanguage ?? defaultLng}>
     <body className={karla.className}>
       <Settings />
       <Egg />
@@ -44,7 +44,6 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
 
       {children}
 
-      <Analytics />
     </body>
   </html>
 }

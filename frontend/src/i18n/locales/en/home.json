@@ -46,15 +46,15 @@
   },
 
   "about": {
-    "name": "About Crab Fit",
+    "name": "About Creneau",
     "events": "Events created",
     "availabilities": "Availabilities entered",
     "content": {
-      "p1": "Crab Fit helps you fit your event around everyone's schedules. Simply create an event above and send the link to everyone that is participating. Results update live and you will be able to see a heat-map of when everyone is free.<1/><2>Learn more about how to Crab Fit</2>.",
-      "p3": "Created by <1>Ben Grant</1>, Crab Fit is the modern-day solution to your group event planning debates.",
-      "p4": "The code for Crab Fit is open source, if you find any issues or want to contribute, you can visit the <1>repository</1>. By using Crab Fit you agree to the <3>privacy policy</3>.",
+      "p1": "Creneau helps you fit your event around everyone's schedules. Simply create an event above and send the link to everyone that is participating. Results update live and you will be able to see a heat-map of when everyone is free.<1/><2>Learn more about how to use Creneau</2>.",
+      "p3": "Creneau is based on Crab Fit, created by <1>Ben Grant</1>, the modern-day solution to your group event planning debates.",
+      "p4": "The code for Creneau is open source, if you find any issues or want to contribute, you can visit the <1>repository</1>. By using Creneau you agree to the <3>privacy policy</3>.",
       "p6": "To protect your privacy, events are deleted after 3 months of inactivity, and all passwords are securely hashed.",
-      "p5": "Consider donating below if it helped you out so Crab Fit can stay free for everyone. 🦀"
+      "p5": "Consider donating below if it helped you out so Creneau can stay free for everyone. 🦀"
     },
     "chrome_extension": "Get the Chrome Extension",
     "firefox_extension": "Get the Firefox Extension",

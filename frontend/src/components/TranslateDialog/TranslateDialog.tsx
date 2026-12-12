@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import Button from '/src/components/Button/Button'
+import { SITE_NAME } from '/src/config/site'
 import { languages } from '/src/i18n/options'
 import { useStore } from '/src/stores'
 
@@ -34,8 +35,8 @@ const TranslateDialog = () => {
 
   return (store?.translateDialogDismissed === false && !isSupported) ? <div className={styles.popup}>
     <div>
-      <h2>Translate Crab Fit</h2>
-      <p>Crab Fit hasn't been translated to your language yet.</p>
+      <h2>Translate {SITE_NAME}</h2>
+      <p>{SITE_NAME} hasn't been translated to your language yet.</p>
     </div>
 
     <div className={styles.buttons}>
