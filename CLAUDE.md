@@ -50,7 +50,7 @@ The extension is just an iframe of `/create`. To test it, point the iframe `src`
 - **Lint style**: no semicolons, 2-space indent, `arrow-parens: as-needed`, `eqeqeq`, and imports sorted by simple-import-sort. The import groups are packages, then `/src/`, then relative imports.
 
 ## Deployment
-`docker-compose.yml` at the root runs the frontend, the API (SQL adaptor), Postgres and a daily cleanup job. Only the frontend is published, and it proxies `/api/*` to the API. See `DEPLOY.md`. The upstream Fly/Vercel deploy workflows were removed.
+`docker-compose.yml` at the root runs the frontend, the API (SQL adaptor), Postgres and a daily cleanup job. Only the frontend is published, and it proxies `/api/*` to the API. See `DEPLOY.md`. `.github/workflows/docker.yml` builds both images for amd64 and arm64 on native runners and publishes them to `ghcr.io/valentinp72/creneau-{api,frontend}` (`latest` and `sha-<commit>` tags); the production host is a Raspberry Pi (arm64). The upstream Fly/Vercel deploy workflows were removed.
 
 ## Contributing conventions
 - Branch prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`. Don't commit directly to `main`.

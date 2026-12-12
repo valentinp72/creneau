@@ -3,3 +3,6 @@
 
 # Docker deployment secrets
 .env
+
+# Exported Docker images
+*.img

@@ -16,11 +16,15 @@ Visitor → Cloudflare → tunnel → frontend ──/api/*──▶ api ──�
 
 ## 1. Configure
 
+Images for amd64 and arm64 (e.g. Raspberry Pi with a 64-bit OS) are built by GitHub Actions on every push to `main` and published to `ghcr.io/valentinp72/creneau-api` and `ghcr.io/valentinp72/creneau-frontend`, so the NAS only needs two files:
+
 ```sh
-git clone https://github.com/valentinp72/creneau.git
-cd creneau
-cp .env.example .env
+mkdir creneau && cd creneau
+curl -fsSLO https://raw.githubusercontent.com/valentinp72/creneau/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/valentinp72/creneau/main/.env.example -o .env
 ```
+
+The first time the workflow runs, GitHub creates the two packages as **private**. Either make them public (on GitHub: your profile → Packages → `creneau-api` / `creneau-frontend` → Package settings → Change visibility), or log in on the NAS with a personal access token that has the `read:packages` scope: `docker login ghcr.io -u valentinp72`.
 
 Fill in `.env`:
 
@@ -32,10 +36,13 @@ Fill in `.env`:
 ## 2. Start
 
 ```sh
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-The first build takes a while (the API is compiled from source). The website is then available on the NAS at `http://<nas-ip>:8080` (change with `WEB_PORT`).
+The website is then available on the NAS at `http://<nas-ip>:8080` (change with `WEB_PORT`).
+
+To build from source instead (slow on a Raspberry Pi), clone the whole repository and run `docker compose up -d --build`.
 
 ## 3. Cloudflare tunnel
 
@@ -54,10 +61,14 @@ Only the website needs a hostname; the API is reached through it.
 
 ## Updating
 
+After pushing changes to `main`, wait for the "Docker images" workflow to finish on GitHub, then on the NAS:
+
 ```sh
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+To go back to an earlier version, set `CRENEAU_VERSION=sha-<commit>` in `.env` and run the same commands.
 
 Database migrations run automatically when the API starts.
 
