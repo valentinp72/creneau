@@ -25,5 +25,7 @@ jobs:
         working-directory: api
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      # Same Rust version as api/Dockerfile, so new compiler releases don't break the checks
+      - run: rustup toolchain install 1.77 --profile minimal --component clippy && rustup default 1.77
       - run: cargo clippy
