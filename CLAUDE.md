@@ -13,7 +13,7 @@ Crab Fit is a scheduling tool for finding a time that works for everyone. It is 
 - `cargo test`: runs the unit tests (currently only in `src/notifications.rs`). Run a single test with `cargo test <name>`.
 
 ### Frontend (`frontend/`, Next.js 13 app router, TypeScript, SCSS modules)
-- `yarn`, then `yarn dev`: starts the dev server at http://localhost:1234. It uses `NEXT_PUBLIC_API_URL` from `.env.local` (http://127.0.0.1:3000). Override values in a `.env` file.
+- `yarn`, then `yarn dev`: starts the dev server at http://localhost:1234. The browser calls the API through the Next.js `/api/*` proxy (rewrites in `next.config.js`), and server components call it directly. Both use `API_URL` from `.env.local` (http://127.0.0.1:3000). Override values in a `.env` file.
 - `yarn lint --max-warnings 0`: CI fails on any lint warning, including import-sort, indent and spacing warnings.
 - `yarn tsc`: type check, also run in CI.
 - `yarn build`: production build.
@@ -48,6 +48,9 @@ The extension is just an iframe of `/create`. To test it, point the iframe `src`
 - Client state such as settings and recent events uses zustand stores in `src/stores/`.
 - **i18n**: i18next, configured in `src/i18n/options.ts`, which holds the supported languages and each language's week start and 12h/24h time format. Add or change strings **only** in `src/i18n/locales/en/`. Transifex manages the other locales, so don't edit them by hand.
 - **Lint style**: no semicolons, 2-space indent, `arrow-parens: as-needed`, `eqeqeq`, and imports sorted by simple-import-sort. The import groups are packages, then `/src/`, then relative imports.
+
+## Deployment
+`docker-compose.yml` at the root runs the frontend, the API (SQL adaptor), Postgres and a daily cleanup job. Only the frontend is published, and it proxies `/api/*` to the API. See `DEPLOY.md`. The upstream Fly/Vercel deploy workflows were removed.
 
 ## Contributing conventions
 - Branch prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`. Don't commit directly to `main`.

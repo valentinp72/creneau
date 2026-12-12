@@ -2,11 +2,10 @@
 
 import { z } from 'zod'
 
-if (process.env.NEXT_PUBLIC_API_URL === undefined) {
-  throw new Error('Expected API url environment variable')
-}
-
-const API_BASE = new URL(process.env.NEXT_PUBLIC_API_URL)
+// In the browser, requests go through the Next.js server's `/api` proxy (see next.config.js).
+// On the server, the API is called directly.
+const API_URL = process.env.API_URL ?? 'http://127.0.0.1:3000'
+const apiUrl = (path: string) => typeof window === 'undefined' ? `${API_URL}${path}` : `/api${path}`
 
 export const EventInput = z.object({
   name: z.string().optional(),
@@ -52,7 +51,7 @@ export const StatsResponse = z.object({
 export type StatsResponse = z.infer<typeof StatsResponse>
 
 const get = async <S extends z.Schema>(url: string, schema: S, auth?: string, nextOptions?: NextFetchRequestConfig, extraHeaders?: Record<string, string>): Promise<ReturnType<S['parse']>> => {
-  const res = await fetch(new URL(url, API_BASE), {
+  const res = await fetch(apiUrl(url), {
     headers: {
       ...auth && { Authorization: `Bearer ${auth}` },
       ...extraHeaders,
@@ -65,7 +64,7 @@ const get = async <S extends z.Schema>(url: string, schema: S, auth?: string, ne
 }
 
 const post = async <S extends z.Schema>(url: string, schema: S, input: unknown, auth?: string, method = 'POST', extraHeaders?: Record<string, string>): Promise<ReturnType<S['parse']>> => {
-  const res = await fetch(new URL(url, API_BASE), {
+  const res = await fetch(apiUrl(url), {
     method,
     headers: {
       'Content-Type': 'application/json',

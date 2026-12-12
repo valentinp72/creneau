@@ -1,2 +1,5 @@
 /graphics
 .DS_Store
+
+# Docker deployment secrets
+.env

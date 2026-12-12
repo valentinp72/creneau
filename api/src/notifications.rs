@@ -56,12 +56,14 @@ struct Mailer {
 
 impl Notifier {
     pub fn from_env() -> Self {
+        // Empty values count as unset (e.g. blank entries in a compose .env file)
+        let var = |name: &str| env::var(name).ok().filter(|v| !v.trim().is_empty());
         let mailer = match (
-            env::var("MAILJET_API_KEY"),
-            env::var("MAILJET_SECRET_KEY"),
-            env::var("MAILJET_SENDER_EMAIL"),
+            var("MAILJET_API_KEY"),
+            var("MAILJET_SECRET_KEY"),
+            var("MAILJET_SENDER_EMAIL"),
         ) {
-            (Ok(api_key), Ok(secret_key), Ok(sender_email)) => {
+            (Some(api_key), Some(secret_key), Some(sender_email)) => {
                 println!("📧 Email notifications enabled (Mailjet)");
                 Some(Mailer {
                     client: reqwest::Client::builder()
@@ -71,10 +73,8 @@ impl Notifier {
                     api_key,
                     secret_key,
                     sender_email,
-                    sender_name: env::var("MAILJET_SENDER_NAME")
-                        .unwrap_or_else(|_| "Creneau".to_owned()),
-                    send_url: env::var("MAILJET_API_URL")
-                        .unwrap_or_else(|_| MAILJET_SEND_URL.to_owned()),
+                    sender_name: var("MAILJET_SENDER_NAME").unwrap_or_else(|| "Creneau".to_owned()),
+                    send_url: var("MAILJET_API_URL").unwrap_or_else(|| MAILJET_SEND_URL.to_owned()),
                 })
             }
             _ => {
@@ -88,8 +88,8 @@ impl Notifier {
             .and_then(|s| s.parse().ok())
             .unwrap_or(DEFAULT_DELAY_SECONDS);
 
-        let frontend_url = env::var("FRONTEND_URL")
-            .unwrap_or_else(|_| "http://localhost:1234".to_owned())
+        let frontend_url = var("FRONTEND_URL")
+            .unwrap_or_else(|| "http://localhost:1234".to_owned())
             .trim_end_matches('/')
             .to_owned();
 

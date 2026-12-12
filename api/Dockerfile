@@ -1,31 +1,20 @@
-# This dockerfile builds the API and runs it on a minimal container with the Datastore adaptor
+# Builds the Creneau API with the SQL adaptor (Postgres/MySQL)
 
-FROM rust:latest as builder
-
-# Install CA Certs for Hyper
-RUN apt-get install -y --no-install-recommends ca-certificates
-RUN update-ca-certificates
-
+FROM rust:1.77-bookworm AS builder
 WORKDIR /usr/src/app
 COPY . .
-# Will build and cache the binary and dependent crates in release mode
-RUN --mount=type=cache,target=/usr/local/cargo,from=rust:latest,source=/usr/local/cargo \
-    --mount=type=cache,target=target \
-    cargo build --release --features datastore-adaptor && mv ./target/release/crabfit-api ./api
+ARG ADAPTOR=sql-adaptor
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/src/app/target \
+    cargo build --release --features ${ADAPTOR} \
+    && cp target/release/crabfit-api /usr/local/bin/creneau-api
 
-# Runtime image
-FROM debian:bullseye-slim
-
-# Run as "app" user
-RUN useradd -ms /bin/bash app
-
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home app
 USER app
-WORKDIR /app
-
-# Get compiled binaries from builder's cargo install directory
-COPY --from=builder /usr/src/app/api /app/api
-COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-
-# Run the app
+COPY --from=builder /usr/local/bin/creneau-api /usr/local/bin/creneau-api
 EXPOSE 3000
-CMD ./api
+CMD ["creneau-api"]
