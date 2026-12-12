@@ -72,7 +72,7 @@ async fn main() {
         );
 
     // Rate limiting configuration (using tower_governor)
-    // Keyed by visitor IP, using Cloudflare's CF-Connecting-IP header when present.
+    // Keyed by visitor IP, using the X-Real-IP header set by the reverse proxy when present.
     // From the docs: Allows bursts with up to 20 requests and replenishes
     // one element after 500ms, based on peer IP.
     let governor_config = Box::new(

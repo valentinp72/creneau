@@ -37,7 +37,7 @@ Set `ACCESS_CODE` to require a shared code to create events. Viewing and answeri
 
 ### Rate limiting
 
-Requests are rate limited per visitor IP (bursts of 20, then 2 per second). Behind Cloudflare, the visitor IP is read from the `CF-Connecting-IP` header; without it, the connection's IP is used. Don't expose the API directly to the internet without Cloudflare in front, or visitors could set that header themselves to get around the limit.
+Requests are rate limited per visitor IP (bursts of 20, then 2 per second). The visitor IP is read from the `X-Real-IP` header, which your reverse proxy must set to the visitor's address, overwriting any value sent by the visitor (nginx: `proxy_set_header X-Real-IP $remote_addr;`). Without the header, the connection's IP is used. Only expose the API through that reverse proxy, or visitors could set the header themselves to get around the limit.
 
 ### Port
 

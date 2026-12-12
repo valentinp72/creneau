@@ -1,6 +1,6 @@
 name: Docker images
 
-# Builds the API and frontend images for amd64 and arm64 (e.g. Raspberry Pi)
+# Builds the API and frontend images for amd64 and arm64
 # on native runners, and publishes them to GitHub Container Registry as
 # ghcr.io/<owner>/creneau-api and ghcr.io/<owner>/creneau-frontend.
 

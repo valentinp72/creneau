@@ -8,15 +8,16 @@ The stack (`docker-compose.yml`) runs:
 | `api` | The API, only reachable inside the Docker network. |
 | `db` | Postgres database, stored in the `db-data` volume. |
 | `cleanup` | Deletes events not visited for 3 months, once a day. |
-| `cloudflared` | Optional, the Cloudflare tunnel (only with `--profile tunnel`). |
 
 ```
-Visitor → Cloudflare → tunnel → frontend ──/api/*──▶ api ──▶ db
+Visitor → reverse proxy (HTTPS) → frontend ──/api/*──▶ api ──▶ db
 ```
+
+The examples below use `creneau.example.com`; replace it with your domain.
 
 ## 1. Configure
 
-Images for amd64 and arm64 (e.g. Raspberry Pi with a 64-bit OS) are built by GitHub Actions on every push to `main` and published to `ghcr.io/valentinp72/creneau-api` and `ghcr.io/valentinp72/creneau-frontend`, so the NAS only needs two files:
+Images for amd64 and arm64 are built by GitHub Actions on every push to `main` and published to `ghcr.io/valentinp72/creneau-api` and `ghcr.io/valentinp72/creneau-frontend`, so the server only needs two files:
 
 ```sh
 mkdir creneau && cd creneau
@@ -24,10 +25,11 @@ curl -fsSLO https://raw.githubusercontent.com/valentinp72/creneau/main/docker-co
 curl -fsSL https://raw.githubusercontent.com/valentinp72/creneau/main/.env.example -o .env
 ```
 
-The first time the workflow runs, GitHub creates the two packages as **private**. Either make them public (on GitHub: your profile → Packages → `creneau-api` / `creneau-frontend` → Package settings → Change visibility), or log in on the NAS with a personal access token that has the `read:packages` scope: `docker login ghcr.io -u valentinp72`.
+If the packages are private, make them public in their package settings on GitHub, or log in with a personal access token that has the `read:packages` scope: `docker login ghcr.io`.
 
 Fill in `.env`:
 
+- `SITE_URL`: the public address of the site.
 - `POSTGRES_PASSWORD`: letters and digits only.
 - `CRON_KEY`: any long random string, e.g. from `openssl rand -hex 32`.
 - `ACCESS_CODE`: the code people need to create events.
@@ -40,28 +42,48 @@ docker compose pull
 docker compose up -d
 ```
 
-The website is then available on the NAS at `http://<nas-ip>:8080` (change with `WEB_PORT`).
+The website then listens on `http://127.0.0.1:8080` (change with `WEB_BIND` and `WEB_PORT`), ready for your reverse proxy.
 
-To build from source instead (slow on a Raspberry Pi), clone the whole repository and run `docker compose up -d --build`.
+To build from source instead, clone the whole repository and run `docker compose up -d --build`.
 
-## 3. Cloudflare tunnel
+## 3. Reverse proxy
 
-In the Cloudflare dashboard (Zero Trust → Networks → Tunnels), add a public hostname to your tunnel:
+Point a DNS record for your domain at the server, then put a reverse proxy with HTTPS in front of the website. With nginx and a Let's Encrypt certificate (e.g. `certbot --nginx -d creneau.example.com`):
 
-- **Hostname**: `creneau.vpelloin.eu`
-- **Service**: `http://<nas-ip>:8080`, or `http://frontend:3000` if cloudflared runs in this stack
+```nginx
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name creneau.example.com;
 
-To run cloudflared in this stack, put the tunnel token in `TUNNEL_TOKEN` and start with:
+    # Managed by certbot
+    ssl_certificate     /etc/letsencrypt/live/creneau.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/creneau.example.com/privkey.pem;
 
-```sh
-docker compose --profile tunnel up -d --build
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Used by the API's rate limiting: must overwrite whatever the visitor sent
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name creneau.example.com;
+    return 301 https://$host$request_uri;
+}
 ```
 
-Only the website needs a hostname; the API is reached through it.
+If the reverse proxy runs in Docker, set `WEB_BIND=0.0.0.0` in `.env` and point it at the server's address (or put both in the same Docker network and use `http://frontend:3000`). Either way, port 8080 must not be reachable from the internet: everything must go through the reverse proxy.
 
 ## Updating
 
-After pushing changes to `main`, wait for the "Docker images" workflow to finish on GitHub, then on the NAS:
+After pushing changes to `main`, wait for the "Docker images" workflow to finish on GitHub, then on the server:
 
 ```sh
 docker compose pull
@@ -80,4 +102,4 @@ docker compose exec db pg_dump -U creneau creneau > creneau-backup.sql
 
 ## Sharing the access code
 
-Send people `https://creneau.vpelloin.eu/?code=<ACCESS_CODE>` once; their browser remembers it. Changing `ACCESS_CODE` (then `docker compose up -d`) asks everyone for the new code.
+Send people `https://creneau.example.com/?code=<ACCESS_CODE>` once; their browser remembers it. Changing `ACCESS_CODE` (then `docker compose up -d`) asks everyone for the new code.

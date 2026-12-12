@@ -1,17 +1,18 @@
 //! Rate limiting key: the visitor's IP address.
 //!
-//! Behind a Cloudflare tunnel every connection comes from `cloudflared`, so the
-//! connection's IP would put all visitors in the same bucket. Cloudflare sends
-//! the real visitor IP in `CF-Connecting-IP` (overwriting any value the visitor
-//! sent), so that header is used when present, falling back to the connection's
-//! IP otherwise (e.g. when accessed directly on the local network).
+//! Behind a reverse proxy every connection comes from the proxy (and from the
+//! frontend's `/api` proxy), so the connection's IP would put all visitors in
+//! the same bucket. The reverse proxy must set `X-Real-IP` to the visitor's IP,
+//! overwriting any value the visitor sent (nginx:
+//! `proxy_set_header X-Real-IP $remote_addr;`). That header is used when
+//! present, falling back to the connection's IP otherwise.
 
 use std::net::{IpAddr, SocketAddr};
 
 use axum::{extract::ConnectInfo, http::Request};
 use tower_governor::{errors::GovernorError, key_extractor::KeyExtractor};
 
-const CF_CONNECTING_IP: &str = "cf-connecting-ip";
+const X_REAL_IP: &str = "x-real-ip";
 
 #[derive(Debug, Clone, Copy)]
 pub struct ClientIpKeyExtractor;
@@ -21,7 +22,7 @@ impl KeyExtractor for ClientIpKeyExtractor {
     type KeyExtractionError = GovernorError;
 
     fn extract<T>(&self, req: &Request<T>) -> Result<Self::Key, GovernorError> {
-        cloudflare_ip(req)
+        real_ip(req)
             .or_else(|| {
                 req.extensions()
                     .get::<ConnectInfo<SocketAddr>>()
@@ -31,9 +32,9 @@ impl KeyExtractor for ClientIpKeyExtractor {
     }
 }
 
-fn cloudflare_ip<T>(req: &Request<T>) -> Option<IpAddr> {
+fn real_ip<T>(req: &Request<T>) -> Option<IpAddr> {
     req.headers()
-        .get(CF_CONNECTING_IP)
+        .get(X_REAL_IP)
         .and_then(|v| v.to_str().ok())
         .and_then(|s| s.trim().parse().ok())
 }
@@ -45,7 +46,7 @@ mod tests {
     fn request(header: Option<&str>) -> Request<()> {
         let mut builder = Request::builder();
         if let Some(h) = header {
-            builder = builder.header(CF_CONNECTING_IP, h);
+            builder = builder.header(X_REAL_IP, h);
         }
         let mut req = builder.body(()).unwrap();
         req.extensions_mut()
@@ -54,7 +55,7 @@ mod tests {
     }
 
     #[test]
-    fn uses_cloudflare_header() {
+    fn uses_real_ip_header() {
         let ip = ClientIpKeyExtractor
             .extract(&request(Some("203.0.113.7")))
             .unwrap();

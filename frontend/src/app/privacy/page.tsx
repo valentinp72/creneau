@@ -43,7 +43,6 @@ const PolicyFr = () => <>
 
   <h2>Prestataires</h2>
   <Ul>
-    <li><strong>Cloudflare</strong> : le site est accessible via un tunnel Cloudflare. Toutes les requêtes transitent par Cloudflare, qui traite à ce titre des données techniques comme votre adresse IP. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer noopener">Politique de confidentialité de Cloudflare</a>.</li>
     <li><strong>Mailjet</strong> : uniquement si une adresse de notification a été indiquée. Mailjet reçoit cette adresse et le contenu de l'e-mail (nom de l'événement, noms et disponibilités des participant·e·s) pour l'envoyer. <a href="https://www.mailjet.com/legal/privacy-policy/" target="_blank" rel="noreferrer noopener">Politique de confidentialité de Mailjet</a>.</li>
     {hasGoogleCalendar && <li><strong>Google</strong> : uniquement si vous choisissez d'importer vos disponibilités depuis Google Agenda. Vous vous connectez alors directement auprès de Google, et vos agendas sont lus depuis votre navigateur ; ils ne sont pas envoyés à {SITE_NAME}. <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer noopener">Règles de confidentialité de Google</a>.</li>}
   </Ul>
@@ -53,7 +52,7 @@ const PolicyFr = () => <>
 
   <h2>Durée de conservation</h2>
   <p className={styles.note}>Les événements, ainsi que les participant·e·s, disponibilités et adresses de notification associés, sont définitivement supprimés après <strong>3 mois</strong> sans consultation.</p>
-  <P>Des journaux techniques peuvent être conservés temporairement pour diagnostiquer des problèmes.</P>
+  <P>Le serveur web conserve temporairement des journaux techniques (adresse IP, date et pages demandées) pour assurer la sécurité du service et diagnostiquer des problèmes.</P>
 
   <h2>Sécurité</h2>
   <P>Les échanges avec le site sont chiffrés (HTTPS). Aucune méthode de transmission ou de stockage n'étant sûre à 100 %, évitez toutefois de saisir des informations sensibles dans les noms d'événements ou de participant·e·s.</P>
@@ -90,7 +89,6 @@ const PolicyEn = () => <>
 
   <h2>Service providers</h2>
   <Ul>
-    <li><strong>Cloudflare</strong>: the site is served through a Cloudflare tunnel. All requests go through Cloudflare, which processes technical data such as your IP address. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer noopener">Cloudflare privacy policy</a>.</li>
     <li><strong>Mailjet</strong>: only if a notification email address was entered. Mailjet receives that address and the email content (event name, participants' names and availability) in order to deliver it. <a href="https://www.mailjet.com/legal/privacy-policy/" target="_blank" rel="noreferrer noopener">Mailjet privacy policy</a>.</li>
     {hasGoogleCalendar && <li><strong>Google</strong>: only if you choose to import your availability from Google Calendar. You then sign in with Google directly, and your calendars are read in your browser; they are not sent to {SITE_NAME}. <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer noopener">Google privacy policy</a>.</li>}
   </Ul>
@@ -100,7 +98,7 @@ const PolicyEn = () => <>
 
   <h2>Retention</h2>
   <p className={styles.note}>Events, along with their participants, availability and notification addresses, are permanently erased after <strong>3 months</strong> without being visited.</p>
-  <P>Technical logs may be kept temporarily to troubleshoot problems.</P>
+  <P>The web server temporarily keeps technical logs (IP address, date and pages requested) to keep the service secure and troubleshoot problems.</P>
 
   <h2>Security</h2>
   <P>Connections to the site are encrypted (HTTPS). No method of transmission or storage is 100% secure, so avoid entering sensitive information in event or participant names.</P>

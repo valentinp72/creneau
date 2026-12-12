@@ -2,7 +2,7 @@
 # Copy .env.example to .env, fill it in, then run:
 #   docker compose pull && docker compose up -d   (prebuilt images, amd64 or arm64)
 #   docker compose up -d --build                  (or build from source)
-# Add `--profile tunnel` to also run the Cloudflare tunnel in this stack.
+# Put a reverse proxy with HTTPS in front of the frontend (see DEPLOY.md).
 
 services:
   db:
@@ -29,7 +29,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://creneau:${POSTGRES_PASSWORD}@db:5432/creneau
-      FRONTEND_URL: ${SITE_URL:-https://creneau.vpelloin.eu}
+      FRONTEND_URL: ${SITE_URL:?Set SITE_URL in .env}
       ACCESS_CODE: ${ACCESS_CODE:-}
       CRON_KEY: ${CRON_KEY:?Set CRON_KEY in .env}
       MAILJET_API_KEY: ${MAILJET_API_KEY:-}
@@ -47,9 +47,9 @@ services:
     environment:
       API_URL: http://api:3000
     ports:
-      # Point the Cloudflare tunnel at this port (or at http://frontend:3000 if
-      # cloudflared runs in this stack)
-      - "${WEB_PORT:-8080}:3000"
+      # Point your reverse proxy at this port. Only on localhost by default, so
+      # visitors can't bypass the proxy (which sets X-Real-IP for rate limiting)
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:3000"
 
   # Deletes events not visited for 3 months, once a day
   cleanup:
@@ -63,17 +63,6 @@ services:
       sh -c 'sleep 60; while true; do
       wget -q -O- --header "X-Cron-Key: $$CRON_KEY" http://api:3000/tasks/cleanup; echo;
       sleep 86400; done'
-
-  # Optional: run the Cloudflare tunnel here (docker compose --profile tunnel up -d)
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    restart: unless-stopped
-    profiles: ["tunnel"]
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    depends_on:
-      - frontend
 
 volumes:
   db-data:
